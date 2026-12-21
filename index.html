@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Natal Kombat — Adry & Biel</title>
+  <style>
+    :root {
+      --bg: #0b0d14;
+      --card: #151926;
+      --accent: #ff2e55;
+      --gold: #ffb703;
+      --green: #22c55e;
+      --text: #f8fafc;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: radial-gradient(circle at top, #1d2236, var(--bg));
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+    }
+    .app {
+      width: 100%;
+      max-width: 520px;
+      background: var(--card);
+      border: 2px solid var(--gold);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 12px 40px rgba(0,0,0,.45);
+    }
+    h1 { margin: 0; text-align: center; font-size: 1.6rem; letter-spacing: 1px; color: var(--gold); }
+    .sub { text-align: center; opacity: .85; margin: 4px 0 14px; font-size: .9rem; }
+    .fighters {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .fighter-btn {
+      background: #1f2538;
+      color: var(--text);
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .fighter-btn.active { border-color: var(--accent); background: #2d1826; }
+    .arena {
+      background: #0d101a;
+      border: 1px solid #2a324b;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .bars { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .label { font-size: .8rem; margin-bottom: 4px; font-weight: 700; }
+    .hp-wrap { height: 14px; background: #262c3d; border-radius: 999px; overflow: hidden; }
+    .hp-fill { height: 100%; width: 100%; background: linear-gradient(90deg, var(--green), var(--gold)); transition: width .25s ease; }
+    .hp-fill.enemy { background: linear-gradient(90deg, var(--accent), #fb7185); }
+    .stage {
+      text-align: center;
+      font-size: 2.2rem;
+      margin: 16px 0 8px;
+      min-height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      transition: transform .2s ease;
+    }
+    .hit { transform: scale(1.12); }
+    .banner {
+      text-align: center;
+      font-weight: 800;
+      color: var(--gold);
+      min-height: 24px;
+      margin-bottom: 6px;
+    }
+    .moves {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    button.move {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 8px;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+    }
+    .m1 { background: #e11d48; }
+    .m2 { background: #d97706; }
+    .m3 { background: #7c3aed; }
+    .finish-btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 1rem;
+      background: var(--green);
+      color: #07130b;
+      cursor: pointer;
+      display: none;
+      margin-bottom: 12px;
+    }
+    .letter-box {
+      display: none;
+      border: 2px dashed var(--gold);
+      border-radius: 14px;
+      padding: 14px;
+      background: #121624;
+    }
+    textarea {
+      width: 100%;
+      background: #0b0e18;
+      color: var(--text);
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: .92rem;
+      line-height: 1.45;
+      resize: vertical;
+    }
+    .reset {
+      margin-top: 10px;
+      width: 100%;
+      background: transparent;
+      color: #cbd5e1;
+      border: 1px solid #475569;
+      border-radius: 10px;
+      padding: 8px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>🎄 NATAL KOMBAT</h1>
+    <div class="sub">ROUND 1 — Adry vs Biel (HP a zero desbloqueia o LOVE-ALITY)</div>
+
+    <div class="fighters" id="fighters">
+      <button class="fighter-btn active" data-name="Sub-Zero Noel">🧊🎅 Sub-Zero Noel</button>
+      <button class="fighter-btn" data-name="Scorpion do Amor">🔥💘 Scorpion do Amor</button>
+      <button class="fighter-btn" data-name="Kitana Rena">❄️🦌 Kitana Rena</button>
+      <button class="fighter-btn" data-name="Johnny Noel">⭐🎄 Johnny Noel</button>
+    </div>
+
+    <div class="arena">
+      <div class="bars">
+        <div>
+          <div class="label">Adry (HP: <span id="pHpTxt">100</span>)</div>
+          <div class="hp-wrap"><div class="hp-fill" id="pHpBar"></div></div>
+        </div>
+        <div>
+          <div class="label">Biel (HP: <span id="eHpTxt">100</span>)</div>
+          <div class="hp-wrap"><div class="hp-fill enemy" id="eHpBar"></div></div>
+        </div>
+      </div>
+
+      <div class="stage" id="stage">
+        <span id="pSprite">🧊</span>
+        <span>⚡</span>
+        <span id="eSprite">💘</span>
+      </div>
+      <div class="banner" id="banner">Escolhe um golpe para começar!</div>
+    </div>
+
+    <div class="moves">
+      <button class="move m1" onclick="attack('abraço', 28)">Abraço</button>
+      <button class="move m2" onclick="attack('get over here', 34)">GET OVER HERE</button>
+      <button class="move m3" onclick="attack('beijo', 42)">Combo Beijo</button>
+    </div>
+
+    <button class="finish-btn" id="finishBtn" onclick="openLoveality()">
+      ✨ FINISH HIM — ATIVAR LOVE-ALITY ✨
+    </button>
+
+    <div class="letter-box" id="letterBox">
+      <div class="label" style="color:var(--gold);margin-bottom:8px;">💌 Carta Secreta de Natal</div>
+      <textarea id="letterText" rows="10" readonly>ROUND FINAL — NATAL KOMBAT 🎄🕹️
+
+Se o menu principal deste ano tivesse de escolher um vencedor, eu nem precisava de olhar para a tier list: o Flawless Victory já é teu, Biel. Entre freeze de saudade, uppercut de rotina e dias em que o timer parece correr depressa demais, tu continuas a ser o único player 2 com quem eu aceito jogar rematch a vida inteira.
+
+GET OVER HERE! 🪝❄️ — não para te puxar para um fatality, mas para aquele abraço que tira o stun de qualquer semana difícil e deixa a barra de vida no máximo. Se o Sub-Zero domina o gelo e o Scorpion manda no fogo, o nosso combo junta os dois: cabeça fria quando aperta e calor de sobra quando chega a noite de Natal.
+
+Que não falte continue nos nossos planos, que os inputs da paciência saiam sempre limpos e que o friendship/love-ality vença qualquer boss que apareça em 2027. FINISH HIM... com um beijo demorado, uma mesa farta e a certeza de que o meu main favorito és tu. Feliz Natal, meu amor!</textarea>
+    </div>
+
+    <button class="reset" onclick="resetFight()">Reiniciar luta</button>
+  </div>
+
+  <script>
+    let pHp = 100, eHp = 100, ko = false;
+    const pHpBar = document.getElementById('pHpBar');
+    const eHpBar = document.getElementById('eHpBar');
+    const pHpTxt = document.getElementById('pHpTxt');
+    const eHpTxt = document.getElementById('eHpTxt');
+    const banner = document.getElementById('banner');
+    const stage = document.getElementById('stage');
+    const finishBtn = document.getElementById('finishBtn');
+    const letterBox = document.getElementById('letterBox');
+
+    document.querySelectorAll('.fighter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.fighter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('pSprite').textContent = btn.textContent.slice(0, 2);
+        banner.textContent = `${btn.dataset.name} entrou no combate!`;
+      });
+    });
+
+    function render() {
+      pHpBar.style.width = Math.max(0, pHp) + '%';
+      eHpBar.style.width = Math.max(0, eHp) + '%';
+      pHpTxt.textContent = Math.max(0, pHp);
+      eHpTxt.textContent = Math.max(0, eHp);
+    }
+
+    function attack(moveName, dmg) {
+      if (ko) return;
+      eHp = Math.max(0, eHp - dmg);
+      stage.classList.add('hit');
+      setTimeout(() => stage.classList.remove('hit'), 180);
+
+      if (eHp === 0) {
+        ko = true;
+        banner.textContent = 'FINISH HIM! O Biel ficou sem defesa!';
+        finishBtn.style.display = 'block';
+        render();
+        return;
+      }
+
+      // Contra-ataque leve do Biel para o combate não ficar parado
+      const counter = 10;
+      pHp = Math.max(15, pHp - counter);
+      banner.textContent = `${moveName.toUpperCase()} (-${dmg} HP) — Biel respondeu com carinho (-${counter} HP)`;
+      render();
+    }
+
+    function openLoveality() {
+      banner.textContent = '💖 LOVE-ALITY! FLAWLESS VICTORY DO AMOR!';
+      letterBox.style.display = 'block';
+      finishBtn.style.display = 'none';
+    }
+
+    function resetFight() {
+      pHp = 100; eHp = 100; ko = false;
+      finishBtn.style.display = 'none';
+      letterBox.style.display = 'none';
+      banner.textContent = 'Escolhe um golpe para começar!';
+      render();
+    }
+  </script>
+</body>
+</html>
